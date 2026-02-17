@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { border: 1px solid #ddd; padding: 0.6rem; text-align: left; }
+    th { background: #f5f5f5; }
+    .summary { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem; background: #fafafa; }
+    .filters, .actions { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <h1>Job Application Tracker</h1>
+
+  <div class="summary">
+    <div class="card"><strong>Total Applications:</strong> {{ summary.total_applications }}</div>
+    <div class="card"><strong>Total Interviews:</strong> {{ summary.total_interviews }}</div>
+    <div class="card"><strong>Total Offers:</strong> {{ summary.total_offers }}</div>
+    <div class="card"><strong>Rejection Rate:</strong> {{ summary.rejection_rate }}%</div>
+  </div>
+
+  <form method="get" action="/" class="filters">
+    <label>Status:
+      <select name="status">
+        <option value="">All</option>
+        {% for state in statuses %}
+          <option value="{{ state.value }}" {% if selected_status and selected_status.value == state.value %}selected{% endif %}>{{ state.value }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Company:
+      <input type="text" name="company" value="{{ selected_company }}" placeholder="Company name" />
+    </label>
+    <button type="submit">Apply Filters</button>
+    <a href="/">Clear</a>
+  </form>
+
+  <div class="actions">
+    <a href="/applications/new">Add New Application</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Job Title</th>
+        <th>Location</th>
+        <th>Date Applied</th>
+        <th>Status</th>
+        <th>Source</th>
+        <th>Salary</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td>{{ app.company_name }}</td>
+        <td>{{ app.job_title }}</td>
+        <td>{{ app.location }}</td>
+        <td>{{ app.date_applied }}</td>
+        <td>{{ app.status.value }}</td>
+        <td>{{ app.job_source }}</td>
+        <td>{{ app.salary_range or '-' }}</td>
+        <td>
+          <form method="post" action="/applications/{{ app.id }}/status" class="inline">
+            <select name="status">
+              {% for state in statuses %}
+                <option value="{{ state.value }}" {% if app.status.value == state.value %}selected{% endif %}>{{ state.value }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Update</button>
+          </form>
+          <form method="post" action="/applications/{{ app.id }}/delete" class="inline">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8">No applications found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
